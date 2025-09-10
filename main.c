@@ -9,12 +9,14 @@ void on_button_clicked(GtkWidget *widget, gpointer data)
 {
 	GtkEntry 	*entry;
 	const char 	*label;
-	const char 	*current_text;
-	char		*result;
-	char		new_text[128];
+	const char 	*infix;
+	char		postfix[256];
+	char		new_text[256];
+	double		result;
+	char		*result_str;
 
 	entry = GTK_ENTRY(data);
-	current_text = gtk_entry_get_text(entry);
+	infix = gtk_entry_get_text(entry);
 	label = gtk_button_get_label(GTK_BUTTON(widget));
 	if (strcmp(label, "C") == 0)
 	{
@@ -23,21 +25,24 @@ void on_button_clicked(GtkWidget *widget, gpointer data)
 	}
 	else if (strcmp(label, "=") == 0)
 	{
-		result = calculate_result(entry);
-		gtk_entry_set_text(GTK_ENTRY(entry), result);
-		g_free(result);
+		shuntingYard((char *)infix, postfix);
+		result = calculate(postfix);
+		result_str = g_malloc(64 * sizeof(char));
+		snprintf(result_str, 64, "%f", result);
+		gtk_entry_set_text(GTK_ENTRY(entry), result_str);
+		g_free(result_str);
 		return ;
 	}
 	else if (strcmp(label, "sqrt") == 0)
 	{
-		double value = atof(current_text);
+		double value = atof(infix);
 		double sqrt_result = sqrt(value);
-		char *result_str = g_strdup_printf("%f", sqrt_result);
+		result_str = g_strdup_printf("%f", sqrt_result);
 		gtk_entry_set_text(entry, result_str);
 		g_free(result_str);
 		return ;
 	}
-	snprintf(new_text, sizeof(new_text), "%s%s", current_text, label);
+	snprintf(new_text, sizeof(new_text), "%s%s", infix, label);
 	gtk_entry_set_text(entry, new_text);
 }
 

@@ -1,84 +1,61 @@
-#include <stdio.h>
-#include <gtk/gtk.h>
+#include "calculate_functions.h"
 
-// we need a program that makes addition, multiplication, division and subtextaction
+void initNum(NumStack *stack)
+{
+	stack->top_index = -1;
+}
 
-double addition(double num_one, double num_two)
+void pushNum(NumStack *stack, double number)
+{
+	stack->top_index++;
+	stack->data[stack->top_index] = number;
+}
+
+double popNum(NumStack *stack)
 {
 	double result;
-
-	result = num_one + num_two;
+	
+	result = stack->data[stack->top_index];
+	stack->top_index--;
 	return (result);
 }
 
-double substraction(double num_one, double num_two)
-{
-	double result;
-
-	result = num_one - num_two;
-	return (result);
-}
-
-double multiplication(double num_one, double num_two)
-{
-	double result;
-
-	result = num_one * num_two;
-	return (result);
-}
-
-double division(double num_one, double num_two)
-{
-	double result;
-
-	result = num_one / num_two;
-	return (result);
-}
-
-char *calculate_result(GtkEntry *entry)
+double calculate(const char *postfix)
 {
 	int 		i;
-	double 		num_one;
-	double 		num_two;
+	double 		number;
 	double		result;
-	char		*result_str;
-	const char 	*text;
-	char		sign;
-
+	double 		a;
+	double 		b;
+	NumStack 	stack;
+	
 	i = 0;
-	text = gtk_entry_get_text(entry);
-	num_one = atof(text);
-	while ((*text >= '0' && *text <= '9') || (*text == '.' || *text == 'e' || *text == 'E'))
-		text++;
-	while (*text == ' ')
-		text++;
-	if (*text == '+' || *text == '-' || *text == '*' || *text == '/')
+	initNum(&stack);
+	while (postfix[i] != '\0')
 	{
-		sign = *text;
-		text++;
+		if (postfix[i] >= '0' && postfix[i] <= '9')
+		{
+			number = atof(&postfix[i]);
+			pushNum(&stack, number);
+			while (postfix[i] >= '0' && postfix[i] <= '9')
+				i++;
+		}
+		else if (postfix[i] == '+' || postfix[i] == '-' || postfix[i] == '*' || postfix[i] == '/' || postfix[i] == '%')
+		{
+			b = popNum(&stack);
+			a = popNum(&stack);
+
+			switch(postfix[i])
+			{
+				case '+': pushNum(&stack, a + b); break;
+				case '-': pushNum(&stack, a - b); break;
+				case '*': pushNum(&stack, a * b); break;
+				case '/': pushNum(&stack, a / b); break;
+				case '%': pushNum(&stack, fmod(a,b)); break;
+			}
+		}
+		i++;
 	}
-	while (*text == ' ')
-		text++;
-	while (*text == '(')
-		text++;
-	while (!((*text >= '0' && *text <= '9') || (*text == '.' || *text == 'e' || *text == 'E' || *text == '-')))
-		text++;
-	num_two = atof(text);
-	while (*text == ')')
-		text++;
-	if (sign == '+')
-		result = addition(num_one, num_two);
-	else if (sign == '-')
-		result = substraction(num_one, num_two);
-	else if (sign == '*')
-		result = multiplication(num_one, num_two);
-	else if (sign == '/' && num_two == 0.0)
-	{
-		result_str = g_strdup_printf("Error");
-		return (result_str);
-	}
-	else if (sign == '/')
-		result = division(num_one, num_two);
-	result_str = g_strdup_printf("%f", result);
-	return (result_str);
+	result = popNum(&stack);
+	return (result);
 }

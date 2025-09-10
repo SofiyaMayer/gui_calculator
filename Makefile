@@ -2,7 +2,7 @@ CC = gcc
 CFLAGS = $(shell pkg-config --cflags gtk+-3.0)
 LDFLAGS = $(shell pkg-config --libs gtk+-3.0) -lm
 
-SRC = calculator.c main.c
+SRC = calculator.c shunting_yard_alg.c main.c
 OBJ = $(SRC:.c=.o)
 OUT = calculator
 
